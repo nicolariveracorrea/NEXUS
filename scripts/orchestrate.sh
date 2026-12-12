@@ -158,10 +158,11 @@ if ! flock -n 9; then
 fi
 
 section "NEXUS pipeline"
+HOST_NAME="${HOSTNAME:-$(uname -n 2>/dev/null || echo unknown)}"
 log_info "mode=$MODE date=$RUN_DATE trigger=$TRIGGERED_BY git=$(git_commit) log=$LOG_FILE"
 
 STARTED_RUN=$(oracle_call_number \
-  "NEXUS_CTL.PKG_ETL_AUDIT.START_RUN('NEXUS_DAILY', '${MODE^^}', '$(sql_escape "$TRIGGERED_BY")', '$(sql_escape "$(hostname)")', '$$', '$(git_commit)')") \
+  "NEXUS_CTL.PKG_ETL_AUDIT.START_RUN('NEXUS_DAILY', '${MODE^^}', '$(sql_escape "$TRIGGERED_BY")', '$(sql_escape "$HOST_NAME")', '$$', '$(git_commit)')") \
   || die "could not create the audit run; is 'make db-install' complete?"
 [[ "$STARTED_RUN" =~ ^[0-9]+$ ]] || die "START_RUN returned '$STARTED_RUN'"
 RUN_ID="$STARTED_RUN"

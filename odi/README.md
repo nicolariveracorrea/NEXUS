@@ -153,6 +153,50 @@ GRANT SELECT ON NEXUS_DW.FCT_SALES      TO NEXUS_ODI;
 
 No se incluyen XML de export en esta carpeta porque no se generaron con una instalación ODI real. Generarlos sin ODI y presentarlos como válidos sería incorrecto. La sección de evidencias explica cómo exportarlos y qué comandos usar.
 
+### 3.2 Importar en otro repositorio
+
+Orden recomendado:
+
+1. **Topología**: crear/importar data servers, physical/logical schemas y contextos. La topología vive en el master repository; no asumir que el export de un proyecto la incluye. Usar las herramientas de importación de topología o recrearla con los valores de [`topology/README.md`](topology/README.md).
+2. **Knowledge Modules**: importar/verificar los KMs del proyecto. En 12c, `IKM Oracle Slowly Changing Dimension` puede requerir importación manual desde el XML de la instalación.
+3. **Proyecto**: importar el XML del proyecto (modelos, mappings, variables, paquetes, load plan) con `OdiImportObject`.
+4. **Escenarios**: el export del load plan **no incluye** los escenarios referenciados; importarlos por separado con `OdiImportScen`.
+5. **Load plan**: importar su XML si no vino con el proyecto; verificar que cada Run Scenario apunte al escenario/versión correctos.
+6. **Schedules**: opcional; importar con `-IMPORT_SCHEDULE=yes` sólo si el export los contiene.
+
+Ejemplos (verificar rutas, IDs, `-INSTANCE` y modo de importación en la versión; en algunas instalaciones `startcmd.sh` no requiere `-INSTANCE` o usa el nombre del dominio/agente):
+
+```bash
+# Proyecto (DUPLICATION para un repositorio limpio; SYNONYM_* para actualizar
+# objetos existentes, según la semántica de importación de ODI).
+$ODI_INSTANCE/bin/startcmd.sh -INSTANCE=<agent_instance> OdiImportObject \
+  -FILE_NAME=/evidencias/NEXUS_project.xml \
+  -WORK_REP_NAME=NEXUS_WORK \
+  -IMPORT_MODE=DUPLICATION \
+  -EXPORT_KEY=<clave>   # o -IMPORT_WITHOUT_CIPHER_DATA=YES
+
+# Escenario individual (el load plan no lo incluye)
+$ODI_INSTANCE/bin/startcmd.sh -INSTANCE=<agent_instance> OdiImportScen \
+  -FILE_NAME=/evidencias/SCEN_MAP_CUSTOMER_CRM_001.xml \
+  -IMPORT_MODE=DUPLICATION \
+  -EXPORT_KEY=<clave>   # o -IMPORT_WITHOUT_CIPHER_DATA=YES
+
+# Load plan
+$ODI_INSTANCE/bin/startcmd.sh -INSTANCE=<agent_instance> OdiImportObject \
+  -FILE_NAME=/evidencias/LOAD_NEXUS_DAILY.xml \
+  -WORK_REP_NAME=NEXUS_WORK \
+  -IMPORT_MODE=DUPLICATION
+```
+
+No usar `DUPLICATION` a ciegas para actualizar un objeto existente: puede crear duplicados. Elegir el modo (`DUPLICATION`, `SYNONYM_INSERT`, `SYNONYM_UPDATE`, `SYNONYM_INSERT_UPDATE`) según la guía de importación de la versión y probar en un repositorio limpio. El export/import de ODI es version-sensitive; validar con un repositorio de prueba antes de producción.
+
+Después de importar:
+
+- Abrir cada mapping y verificar que los logical schemas resuelven en el contexto destino.
+- Verificar que los escenarios existen en la versión referenciada por el load plan.
+- Ejecutar un mapping trivial y luego el load plan en `DEV`.
+- Comparar el XML importado con el original (hash) y registrar la evidencia.
+
 ---
 
 ## 4. Cómo ejecutar

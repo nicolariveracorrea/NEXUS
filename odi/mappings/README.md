@@ -603,7 +603,7 @@ Si el KM no está importado o no soporta identity, usar el patrón de dos pasos:
    UPDATE NEXUS_DW.DIM_CUSTOMER t
       SET IS_CURRENT='N',
           VALID_TO = GREATEST(
-            (SELECT s.SRC_UPDATED_AT - INTERVAL '1' SECOND
+            (SELECT MAX(s.SRC_UPDATED_AT) - INTERVAL '1' SECOND
                FROM NEXUS_STG.S_CUSTOMER s
               WHERE s.BATCH_RUN_ID=#RUN_ID
                 AND s.CUSTOMER_ID=t.CUSTOMER_ID),
@@ -652,7 +652,7 @@ Este patrón es más código y más propenso a errores; el KM es preferible si e
 - [ ] `VALID_FROM <= VALID_TO` en todas las filas.
 - [ ] `ROW_HASH` de una muestra coincide con el calculado por el paquete.
 - [ ] Actualizar un cliente en MySQL y re-ejecutar: 2 filas para ese cliente, una corriente, `VERSION_NO=2`, `VALID_TO` de la vieja = `VALID_FROM` de la nueva - 1s (o `GREATEST`).
-- [ ] Cambiar `DOC_NUMBER`: **sí** debe crear versión SCD2 (el hash actualizado incluye `DOC_TYPE`/`DOC_NUMBER`).
+- [ ] Cambiar `DOC_NUMBER`: **sí** debe crear versión SCD2 (el hash actual incluye `DOC_TYPE`/`DOC_NUMBER`).
 - [ ] Re-ejecutar sin cambios: 0 nuevas versiones.
 - [ ] Comparar contra el resultado del paquete con el mismo input: mismos `ROW_HASH`, `VALID_FROM`, `VALID_TO`, `VERSION_NO` (salvo diferencias de identity).
 
@@ -722,7 +722,7 @@ RAWTOHEX(STANDARD_HASH(
 
 - [ ] Full: 800 productos corrientes + unknown `-1`.
 - [ ] `VALID_FROM <= VALID_TO`; una sola corriente por `PRODUCT_ID`.
-- [ ] Cambio de precio crea versión 2; cambio de SKU también crea versión (el hash actualizado incluye `SKU`).
+- [ ] Cambio de precio crea versión 2; cambio de SKU también crea versión (el hash actual incluye `SKU`).
 - [ ] `ROW_HASH` coincide con el paquete en una muestra.
 - [ ] Re-ejecución sin cambios: 0 nuevas versiones.
 - [ ] Comparación contra `PKG_DWH_LOAD` con el mismo input.

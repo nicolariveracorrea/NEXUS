@@ -80,6 +80,10 @@ Variables de entorno:
   ODI_LOG_DIR                  Directorio de logs (default: odi/logs)
   ODI_NO_INLINE_CREDENTIALS=1  Equivale a --no-inline-credentials
 
+Codigos de salida:
+  0 exito | 2 uso/argumentos | 3 configuracion/dependencia | 4 error ODI
+  5 timeout | 130 interrumpido por senal
+
 Ejemplos:
   ODI_INSTANCE=/u01/app/oracle/odi/agent \
   ODI_USER=SUPERVISOR ODI_PASSWORD='***' \
@@ -196,17 +200,27 @@ done
 ODI_INSTANCE="${ODI_INSTANCE:-}"
 BIN_DIR=""
 if [[ -n "$ODI_INSTANCE" ]]; then
+  required_bin="startscen.sh"
+  if [[ "$TYPE" == "loadplan" ]]; then
+    required_bin="startloadplan.sh"
+  fi
   for candidate in "$ODI_INSTANCE/bin" "$ODI_INSTANCE/agent/bin"; do
-    if [[ -x "$candidate/startscen.sh" || -x "$candidate/startloadplan.sh" ]]; then
+    if [[ -x "$candidate/$required_bin" ]]; then
       BIN_DIR="$candidate"
       break
     fi
   done
 fi
 if [[ -z "$BIN_DIR" ]]; then
-  # Ruta de conveniencia solo para el mensaje/dry-run.
-  BIN_DIR="${ODI_INSTANCE:+$ODI_INSTANCE/agent/bin}"
-  BIN_DIR="${BIN_DIR:-<ODI_INSTANCE>/agent/bin}"
+  # Ruta de conveniencia solo para el mensaje/dry-run. En ejecucion real el
+  # binario debe existir; si no, se falla mas abajo con un mensaje claro.
+  if [[ -n "$ODI_INSTANCE" && "$ODI_INSTANCE" == */agent ]]; then
+    BIN_DIR="$ODI_INSTANCE/bin"
+  elif [[ -n "$ODI_INSTANCE" ]]; then
+    BIN_DIR="$ODI_INSTANCE/agent/bin"
+  else
+    BIN_DIR="<ODI_INSTANCE>/agent/bin"
+  fi
 fi
 
 # ---------------------------------------------------------------------------
@@ -246,8 +260,6 @@ encode_password() {
 
 if [[ "$DRY_RUN" -eq 0 ]]; then
   [[ -n "$ODI_INSTANCE" ]] || die "falta ODI_INSTANCE" 3
-  [[ "$BIN_DIR" != "<ODI_INSTANCE>/agent/bin" ]] \
-    || die "ODI_INSTANCE no contiene bin/startscen.sh ni agent/bin/startscen.sh: $ODI_INSTANCE" 3
   if [[ "$TYPE" == "scenario" ]]; then
     [[ -x "$BIN_DIR/startscen.sh" ]] || die "no existe $BIN_DIR/startscen.sh" 3
   else

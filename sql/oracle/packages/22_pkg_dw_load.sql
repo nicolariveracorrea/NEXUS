@@ -19,9 +19,21 @@ CREATE OR REPLACE PACKAGE BODY NEXUS_DW.PKG_DWH_LOAD AS
   -- -------------------------------------------------------------------------
   -- Helpers
   -- -------------------------------------------------------------------------
+  -- -------------------------------------------------------------------------
+  -- STANDARD_HASH is a SQL function, not a PL/SQL built-in; call it through
+  -- dynamic SQL so the package body compiles on Oracle 23ai Free.
+  -- -------------------------------------------------------------------------
+  FUNCTION f_sha256(p_text IN VARCHAR2) RETURN VARCHAR2 IS
+    v_hash VARCHAR2(64);
+  BEGIN
+    EXECUTE IMMEDIATE 'SELECT RAWTOHEX(STANDARD_HASH(:1, ''SHA256'')) FROM DUAL'
+      INTO v_hash USING p_text;
+    RETURN v_hash;
+  END f_sha256;
+
   FUNCTION f_hash_customer(p_rec IN NEXUS_STG.S_CUSTOMER%ROWTYPE) RETURN VARCHAR2 IS
   BEGIN
-    RETURN RAWTOHEX(STANDARD_HASH(
+    RETURN f_sha256(
       NVL(UPPER(TRIM(p_rec.DOC_TYPE)),   '~') || '|' ||
       NVL(UPPER(TRIM(p_rec.DOC_NUMBER)), '~') || '|' ||
       NVL(UPPER(TRIM(p_rec.FIRST_NAME)), '~') || '|' ||
@@ -30,19 +42,19 @@ CREATE OR REPLACE PACKAGE BODY NEXUS_DW.PKG_DWH_LOAD AS
       NVL(TRIM(p_rec.PHONE),             '~') || '|' ||
       NVL(UPPER(TRIM(p_rec.CITY)),       '~') || '|' ||
       NVL(UPPER(TRIM(p_rec.REGION)),     '~') || '|' ||
-      NVL(UPPER(TRIM(p_rec.SEGMENT)),    '~'), 'SHA256'));
+      NVL(UPPER(TRIM(p_rec.SEGMENT)),    '~'));
   END f_hash_customer;
 
   FUNCTION f_hash_product(p_rec IN NEXUS_STG.S_PRODUCT%ROWTYPE) RETURN VARCHAR2 IS
   BEGIN
-    RETURN RAWTOHEX(STANDARD_HASH(
+    RETURN f_sha256(
       NVL(UPPER(TRIM(p_rec.SKU)),          '~') || '|' ||
       NVL(UPPER(TRIM(p_rec.PRODUCT_NAME)), '~') || '|' ||
       NVL(UPPER(TRIM(p_rec.CATEGORY)),     '~') || '|' ||
       NVL(UPPER(TRIM(p_rec.BRAND)),        '~') || '|' ||
       TO_CHAR(p_rec.UNIT_PRICE, 'FM9999999990.00') || '|' ||
       TO_CHAR(p_rec.UNIT_COST,  'FM9999999990.00') || '|' ||
-      p_rec.IS_ACTIVE, 'SHA256'));
+      p_rec.IS_ACTIVE);
   END f_hash_product;
 
   -- -------------------------------------------------------------------------

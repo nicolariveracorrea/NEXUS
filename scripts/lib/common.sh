@@ -121,6 +121,9 @@ ensure_runtime_dirs() {
   ensure_dir "$NEXUS_ROOT/data/archive"
   ensure_dir "$NEXUS_ROOT/data/landing"
   ensure_dir "$NEXUS_ROOT/data/pos"
+  # Oracle's external-table access driver writes .log/.bad files here.
+  # This is a local dev directory, never exposed to the network.
+  chmod 0777 "$NEXUS_ROOT/data/landing"
 }
 
 render_template() {

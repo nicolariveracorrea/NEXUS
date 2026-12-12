@@ -176,22 +176,22 @@ nexus/
 
 ## Estado de verificación
 
-Ejecutado en este sandbox:
+Ejecutado en este sandbox (Oracle 23ai Free, MySQL 8.4 y PostgreSQL 16 en Docker):
 
-- `bash -n` sobre todos los scripts.
-- `python3 -m py_compile` del generador.
-- `npm test` del dashboard (13 pruebas unitarias/de API).
-- `docker compose config` (validación de sintaxis, sin daemon).
-- Parseo de JSON y chequeos estáticos del `Makefile`.
+- Instalación Oracle: 5 usuarios, 5 paquetes válidos, 0 objetos inválidos, `DIM_DATE` con 7.671 filas.
+- Pipeline **full** real (última corrida): run 5 `SUCCESS`, 42.492 hechos, neto **37.720.682.645 CLP**; reconciliación ERP/POS **PASSED**.
+- Pipeline **incremental** real: run 4 `SUCCESS`, 2.203 hechos, neto **2.156.894.769 CLP**; reconciliación **PASSED**.
+- DQ: 14 reglas ejecutadas; 39 hallazgos WARN (emails/segmentos) y 0 fallas críticas en full; 0 hallazgos en incremental.
+- Dashboard real contra Oracle: `/healthz` OK, `/api/summary`, `/api/runs`, `/api/sales/daily` responden con datos.
+- `bash -n` sobre todos los scripts, `python3 -m py_compile`, `make lint`, `docker compose config`.
+- `npm test` del dashboard: **13/13**.
+- `scripts/verify.sh 3` y `scripts/verify.sh 4`: `VERIFICATION PASSED`.
 
 **No ejecutado aquí:**
 
-- Contenedores Docker, Oracle, MySQL o PostgreSQL.
-- Paquetes PL/SQL, external tables, pipeline completo y reconciliación contra Oracle.
-- Dashboard contra una base real.
-- DataStage y ODI (requieren licencia, servidor y agente).
+- DataStage y ODI (requieren licencia, servidor y agente). Sus jobs, mappings y guías son artefactos de construcción/operación, no una ejecución simulada.
 
-Por lo tanto, no se afirma que el pipeline haya producido datos en este entorno. La primera ejecución real y su evidencia quedan a cargo del usuario; el runbook y el checklist están diseñados para eso.
+El pipeline local, la base y el dashboard sí quedaron ejecutados y verificados en este entorno; la evidencia está en `logs/pipeline_*.log` y `data/archive/<RUN_ID>/manifest.txt`.
 
 ## Seguridad
 
@@ -199,7 +199,7 @@ Por lo tanto, no se afirma que el pipeline haya producido datos en este entorno.
 - `NEXUS_RO` sin DML; `NEXUS_ETL` solo ejecuta paquetes y lee staging/vistas.
 - Consultas del dashboard con binds y parámetros validados.
 - CSP estricta, `helmet`, rate limit, sin CORS, sin `X-Powered-By`.
-- Archivos de landing montados read-only en Oracle; permisos `644`/`755`.
+- Landing local compartido con Oracle; el access driver de external tables necesita crear sus `.log`/`.bad` (por eso el directorio no es read-only). Permisos `644` en datos y `777` en el directorio de trabajo local, nunca expuesto a la red.
 - `.env` ignorado por Git; no se versionan logs ni secretos.
 - Datos 100% sintéticos.
 

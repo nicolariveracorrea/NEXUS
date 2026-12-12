@@ -394,7 +394,7 @@ RAWTOHEX(STANDARD_HASH(
 ))
 ```
 
-`DOC_TYPE` y `DOC_NUMBER` **sí** entran en el hash (el paquete actualizado los incluye). Un cambio de documento genera una nueva versión SCD2; no es una limitación. El hash se devuelve como `RAWTOHEX(...)` de 64 caracteres para que quepa en `ROW_HASH VARCHAR2(64)`.
+`DOC_TYPE` y `DOC_NUMBER` **sí** entran en el hash (el paquete actual los incluye). Un cambio de documento genera una nueva versión SCD2; no es una limitación. El hash se devuelve como `RAWTOHEX(...)` de 64 caracteres para que quepa en `ROW_HASH VARCHAR2(64)`.
 
 ### 5.3 `DIM_PRODUCT` (SCD2)
 
@@ -433,7 +433,7 @@ RAWTOHEX(STANDARD_HASH(
 ))
 ```
 
-`SKU` **sí** entra en el hash (el paquete actualizado lo incluye). Un cambio de SKU genera una nueva versión SCD2.
+`SKU` **sí** entra en el hash (el paquete actual lo incluye). Un cambio de SKU genera una nueva versión SCD2.
 
 ### 5.4 `DIM_STORE` (SCD1)
 

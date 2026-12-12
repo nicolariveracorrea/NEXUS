@@ -25,7 +25,11 @@ if command -v node >/dev/null 2>&1; then
   while IFS= read -r file; do
     node -e 'JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"))' "$file"
     printf '  ok %s\n' "${file#"$NEXUS_ROOT"/}"
-  done < <(find "$NEXUS_ROOT" -path '*/node_modules' -prune -o -type f -name '*.json' -print | sort)
+  done < <(find "$NEXUS_ROOT" \
+    \( -path '*/node_modules' -o -path "$NEXUS_ROOT/.git" -o -path "$NEXUS_ROOT/.data" \
+       -o -path "$NEXUS_ROOT/logs" -o -path "$NEXUS_ROOT/data/archive" \
+       -o -path "$NEXUS_ROOT/data/landing" -o -path "$NEXUS_ROOT/data/.rendered" \) -prune \
+    -o -type f -name '*.json' -print | sort)
 else
   log_warn "node not found, skipping JSON parse"
 fi

@@ -149,7 +149,7 @@ Los pasos sin datos se registran como `SKIPPED` y la corrida continúa. Un fallo
 - El usuario `NEXUS_ETL` solo puede ejecutar los paquetes y leer staging/vistas; no es propietario del DW.
 - Los esquemas propietarios `NEXUS_CTL`, `NEXUS_STG` y `NEXUS_DW` no tienen autenticación; se accede a ellos mediante grants y código definer-rights.
 - Las credenciales de desarrollo viven en `.env`, ignorado por Git. En producción deben venir de un secret manager, no del repositorio.
-- Los archivos de landing se montan read-only dentro de Oracle; el contenedor no puede modificarlos.
+- Los archivos de landing se comparten con Oracle en modo lectura/escritura porque el access driver crea `.log`/`.bad`; los `.dat` los escribe únicamente el extractor Bash. El directorio es local y no se expone a la red.
 
 ## Decisiones técnicas
 
@@ -163,4 +163,4 @@ Los pasos sin datos se registran como `SKIPPED` y la corrida continúa. Un fallo
 
 ## Estado de verificación
 
-En este sandbox se validaron sintaxis Bash, compilación Python, pruebas del dashboard y configuración de Docker Compose. **No se ejecutó Docker, Oracle, MySQL, PostgreSQL, DataStage ni ODI.** La primera ejecución real de la base y del pipeline debe hacerla el usuario con Docker disponible; los resultados deben capturarse como evidencia. Ver `docs/runbook.md`, `docs/evidence-checklist.md` y `docs/environments.md`.
+En este sandbox se ejecutaron realmente Oracle 23ai Free, MySQL 8.4 y PostgreSQL 16 en Docker: instalación de 5 usuarios/5 paquetes válidos, pipeline full (run 5, 42.492 hechos, reconciliación PASSED), incremental (run 4, 2.203 hechos, reconciliación PASSED), DQ, dashboard contra Oracle y `scripts/verify.sh` en ambos runs. También pasaron `bash -n`, `py_compile`, `make lint`, `docker compose config` y 13/13 pruebas del dashboard. **DataStage y ODI no se ejecutaron**: requieren licencia, servidor y agente; sus artefactos son de construcción/operación, no una simulación. Ver `docs/runbook.md`, `docs/evidence-checklist.md` y `docs/environments.md`.

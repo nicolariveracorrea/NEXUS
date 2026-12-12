@@ -9,6 +9,7 @@ data/landing/*
 data/archive/
 data/.rendered/
 data/.pipeline.lock
+.data/
 
 # Node
 node_modules/

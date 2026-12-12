@@ -19,8 +19,9 @@ CREATE OR REPLACE PACKAGE BODY NEXUS_STG.PKG_DQ AS
                      p_checked  IN NUMBER,
                      p_failed   IN NUMBER,
                      p_samples  IN VARCHAR2) IS
+    v_result NUMBER;
   BEGIN
-    NEXUS_CTL.PKG_ETL_AUDIT.LOG_DQ(
+    v_result := NEXUS_CTL.PKG_ETL_AUDIT.LOG_DQ(
       p_run_id, p_rule, p_entity, p_severity, p_checked, p_failed, p_samples);
   END log_rule;
 

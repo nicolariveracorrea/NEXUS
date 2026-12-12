@@ -106,10 +106,10 @@ No incluir `ODI_PASSWORD`, `ODI_MASTER_PASSWORD`, `NEXUS_ODI` password ni cadena
 | Test File | `ls`/`head` del archivo POS en el host del agente + lectura desde ODI | El agente ve el archivo |
 | Grants | `sqlplus` mostrando `USER_TAB_PRIVS` para `NEXUS_ODI` | El work schema tiene permisos |
 
-Comando de export de topología (verificar clase/ID en la versión):
+Comando de export de topología (verificar clase/ID y `-INSTANCE` en la versión; `-INSTANCE` es el nombre del agente/instancia, no la ruta):
 
 ```bash
-$ODI_INSTANCE/bin/startcmd.sh OdiExportObject \
+$ODI_INSTANCE/bin/startcmd.sh -INSTANCE=<agent_instance> OdiExportObject \
   -CLASS_NAME=SnpConnect \
   -I_OBJECT=<object_id> \
   -FILE_NAME=/evidencias/topology/data_servers.xml \
@@ -421,11 +421,11 @@ Tampoco sirve afirmar que se ejecutó “en ODI 21c” sin la versión exacta, e
 
 ### 5.3 Comandos de export
 
-Verificar los IDs/versiones en la instalación. Ejemplos:
+Verificar los IDs/versiones y `-INSTANCE` en la instalación. Ejemplos:
 
 ```bash
 # Proyecto completo (incluye mappings, modelos, load plans, KMs del proyecto)
-$ODI_INSTANCE/bin/startcmd.sh OdiExportObject \
+$ODI_INSTANCE/bin/startcmd.sh -INSTANCE=<agent_instance> OdiExportObject \
   -CLASS_NAME=SnpProject \
   -I_OBJECT=<project_global_id> \
   -FILE_NAME=/evidencias/NEXUS_project.xml \
@@ -433,21 +433,21 @@ $ODI_INSTANCE/bin/startcmd.sh OdiExportObject \
   -RECURSIVE_EXPORT=yes
 
 # Un escenario
-$ODI_INSTANCE/bin/startcmd.sh OdiExportScen \
+$ODI_INSTANCE/bin/startcmd.sh -INSTANCE=<agent_instance> OdiExportScen \
   -SCEN_NAME=LOAD_NEXUS_DAILY \
   -SCEN_VERSION=001 \
   -FILE_NAME=/evidencias/SCEN_LOAD_NEXUS_DAILY_001.xml \
   -FORCE_OVERWRITE=yes
 
 # Log de una sesión
-$ODI_INSTANCE/bin/startcmd.sh OdiExportLog \
+$ODI_INSTANCE/bin/startcmd.sh -INSTANCE=<agent_instance> OdiExportLog \
   -EXPORT_TYPE=SESSION \
   -NAME=<session_name> \
   -TODIR=/evidencias/logs \
   -ZIPFILE_NAME=session_logs.zip
 
 # Log de un load plan run
-$ODI_INSTANCE/bin/startcmd.sh OdiExportLog \
+$ODI_INSTANCE/bin/startcmd.sh -INSTANCE=<agent_instance> OdiExportLog \
   -EXPORT_TYPE=LOAD_PLAN_RUN \
   -NAME=LOAD_NEXUS_DAILY \
   -TODIR=/evidencias/logs \

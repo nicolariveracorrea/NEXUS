@@ -4,7 +4,7 @@
 
 | Entorno | Oracle DB | Integración | Dashboard | Estado en este repo |
 |---|---|---|---|---|
-| Local sandbox | Oracle 23ai Free en Docker | Bash + PL/SQL + external tables | Node.js | Implementado; **no ejecutado aquí** por falta de Docker |
+| Local sandbox | Oracle 23ai Free en Docker | Bash + PL/SQL + external tables | Node.js | **Ejecutado**: full + incremental + dashboard contra Oracle |
 | Enterprise DataStage | Oracle 19c/23ai (cliente compatible) | IBM InfoSphere Information Server 11.7+ | Node.js | Jobs y guías listos para construir/importar en entorno licenciado |
 | Enterprise ODI | Oracle 19c/23ai | Oracle Data Integrator 12c/21c | Node.js | Topology/models/mappings/load plan listos para construir en entorno licenciado |
 | Entrevista | Cualquiera de los anteriores | — | — | Evidencia reproducible, no capturas inventadas |
@@ -28,7 +28,7 @@ La ruta local y las rutas enterprise comparten el mismo modelo: fuentes → land
 - Oracle: `127.0.0.1:1521`, servicio `FREEPDB1`
 - Dashboard: `127.0.0.1:8090`
 - Los contenedores se comunican por la red interna `nexus`; el dashboard usa `oracle:1521/FREEPDB1`.
-- El landing se monta en Oracle como `/nexus/landing:ro`; el host es la única fuente de escritura.
+- El landing se monta en Oracle como `/nexus/landing` (lectura/escritura): Oracle necesita crear sus `.log`/`.bad` de external tables. El host es la fuente de los `.dat`; el directorio es local y no se publica.
 
 ### Credenciales
 

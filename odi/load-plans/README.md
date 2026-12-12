@@ -417,7 +417,7 @@ Para POS:
 ### 10.4 SCD2
 
 - Cambiar `city` de un cliente → nueva versión, una corriente, `VALID_TO` correcto.
-- Cambiar `doc_number` → nueva versión SCD2; el hash actualizado incluye `DOC_TYPE`/`DOC_NUMBER`. Verificar que la versión vieja queda expirada y la nueva corriente.
+- Cambiar `doc_number` → nueva versión SCD2; el hash actual incluye `DOC_TYPE`/`DOC_NUMBER`. Verificar que la versión vieja queda expirada y la nueva corriente.
 - Dos cambios en el mismo segundo → `GREATEST` evita `VALID_TO < VALID_FROM`; verificar.
 - Re-ejecutar sin cambios → 0 nuevas versiones.
 

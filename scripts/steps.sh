@@ -99,7 +99,8 @@ step_preflight() {
   ensure_runtime_dirs
 
   [[ -d "$LANDING_DIR" ]] || die "landing directory missing: $LANDING_DIR"
-  chmod 755 "$LANDING_DIR" 2>/dev/null || true
+  # Oracle runs as uid 54321 and needs to create external-table log/bad files.
+  chmod 0777 "$LANDING_DIR" 2>/dev/null || true
   local probe="$LANDING_DIR/.write_probe"
   : > "$probe" || die "cannot write to $LANDING_DIR"
   rm -f "$probe"
@@ -787,6 +788,13 @@ step_archive_files() {
       fi
     done
   } > "$archive_dir/manifest.txt"
+
+  # External-table access logs are evidence too; move them out of landing.
+  local ext_log
+  for ext_log in "$LANDING_DIR"/EXT_*.log "$LANDING_DIR"/EXT_*.bad; do
+    [[ -f "$ext_log" ]] && cp -p "$ext_log" "$archive_dir/$(basename "$ext_log")"
+    [[ -f "$ext_log" ]] && rm -f "$ext_log"
+  done
 
   if (( ! KEEP_LANDING )); then
     rm -f "$LANDING_DIR"/*.dat

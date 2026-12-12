@@ -11,9 +11,9 @@ services:
     ports:
       - "127.0.0.1:1521:1521"
     volumes:
-      - oracle-data:/opt/oracle/oradata
+      - ./.data/oracle:/opt/oracle/oradata
       - ./sql:/nexus/sql:ro
-      - ./data/landing:/nexus/landing:ro
+      - ./data/landing:/nexus/landing
     healthcheck:
       test:
         - CMD-SHELL
@@ -88,6 +88,5 @@ services:
     restart: unless-stopped
 
 volumes:
-  oracle-data:
   mysql-data:
   pg-data:

@@ -120,6 +120,7 @@ render_template "$SQL_DIR/setup/01_users.sql.tpl" "$RENDERED" \
   "__RO_PWD__" "$NEXUS_RO_PWD"
 chmod 600 "$RENDERED"
 
+install_file "$SQL_DIR/setup/02_tablespace.sql"
 install_file "$RENDERED"
 install_file "$SQL_DIR/setup/05_directory.sql"
 install_file "$SQL_DIR/setup/10_ctl_ddl.sql"

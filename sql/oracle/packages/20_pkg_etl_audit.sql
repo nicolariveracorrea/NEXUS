@@ -79,11 +79,13 @@ CREATE OR REPLACE PACKAGE BODY NEXUS_CTL.PKG_ETL_AUDIT AS
                      p_git          IN VARCHAR2) RETURN NUMBER IS
     PRAGMA AUTONOMOUS_TRANSACTION;
     v_run_id NUMBER;
+    v_uuid   VARCHAR2(40);
   BEGIN
+    v_uuid := f_uuid;
     INSERT INTO NEXUS_CTL.ETL_RUN
       (RUN_UUID, PIPELINE, RUN_MODE, STATUS, TRIGGERED_BY, HOST_NAME, OS_PID, GIT_COMMIT)
     VALUES
-      (f_uuid, UPPER(p_pipeline), UPPER(p_mode), 'RUNNING',
+      (v_uuid, UPPER(p_pipeline), UPPER(p_mode), 'RUNNING',
        SUBSTR(p_triggered_by, 1, 60), SUBSTR(p_host, 1, 120),
        SUBSTR(p_pid, 1, 20), SUBSTR(p_git, 1, 40))
     RETURNING RUN_ID INTO v_run_id;
