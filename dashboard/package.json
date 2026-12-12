@@ -1,0 +1,21 @@
+{
+  "name": "nexus-dashboard",
+  "version": "1.0.0",
+  "private": true,
+  "description": "NEXUS data operations dashboard (Oracle 23ai Free)",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test",
+    "check": "node --check server.js && node --check src/app.js && node --check src/repo.js && node --check public/app.js"
+  },
+  "dependencies": {
+    "express": "5.3.0",
+    "express-rate-limit": "8.7.6",
+    "helmet": "9.0.0",
+    "oracledb": "26.1.0"
+  }
+}

@@ -1,0 +1,93 @@
+name: nexus
+
+services:
+  oracle:
+    image: ${ORACLE_IMAGE:-container-registry.oracle.com/database/free:23.5.0.0-lite}
+    container_name: nexus-oracle
+    shm_size: "1g"
+    environment:
+      ORACLE_PWD: ${ORACLE_PWD}
+      TZ: ${TZ:-America/Santiago}
+    ports:
+      - "127.0.0.1:1521:1521"
+    volumes:
+      - oracle-data:/opt/oracle/oradata
+      - ./sql:/nexus/sql:ro
+      - ./data/landing:/nexus/landing:ro
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - echo 'SELECT 1 FROM DUAL;' | sqlplus -s system/$$ORACLE_PWD@localhost/FREEPDB1 | grep -qw 1
+      interval: 20s
+      timeout: 15s
+      retries: 30
+      start_period: 90s
+    restart: unless-stopped
+
+  mysql:
+    image: mysql:8.4
+    container_name: nexus-mysql
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_0900_ai_ci
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-crm}
+      MYSQL_USER: ${MYSQL_USER:-nexus}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      TZ: ${TZ:-America/Santiago}
+    ports:
+      - "127.0.0.1:3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./docker/mysql/initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:16
+    container_name: nexus-postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-erp}
+      POSTGRES_USER: ${POSTGRES_USER:-nexus}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      TZ: ${TZ:-America/Santiago}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+      - ./docker/postgres/initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+    restart: unless-stopped
+
+  dashboard:
+    build: ./dashboard
+    container_name: nexus-dashboard
+    environment:
+      ORACLE_CONNECT_STRING: oracle:1521/FREEPDB1
+      ORACLE_USER: NEXUS_RO
+      ORACLE_PASSWORD: ${NEXUS_RO_PWD}
+      PORT: 8090
+      BIND: 0.0.0.0
+      TZ: ${TZ:-America/Santiago}
+    ports:
+      - "127.0.0.1:${DASHBOARD_PORT:-8090}:8090"
+    depends_on:
+      oracle:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  oracle-data:
+  mysql-data:
+  pg-data:

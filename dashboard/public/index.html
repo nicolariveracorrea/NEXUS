@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="description" content="NEXUS: monitoreo de integración de datos sobre Oracle Database 23ai Free." />
+    <title>NEXUS · Data Operations</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/app.js" type="module"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Saltar al contenido</a>
+    <div class="ambient" aria-hidden="true"></div>
+
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </div>
+        <div>
+          <p class="eyebrow">Enterprise Data Integration</p>
+          <h1>NEXUS <span>OPS</span></h1>
+        </div>
+      </div>
+
+      <div class="topbar-meta">
+        <div class="status-block">
+          <span id="status-dot" class="status-dot status-unknown" aria-hidden="true"></span>
+          <div>
+            <span class="meta-label">Pipeline</span>
+            <strong id="system-status" aria-live="polite">Cargando…</strong>
+          </div>
+        </div>
+        <div class="updated-block">
+          <span class="meta-label">Actualizado</span>
+          <strong id="last-updated">—</strong>
+        </div>
+        <button id="refresh-button" class="button button-primary" type="button">Actualizar</button>
+      </div>
+    </header>
+
+    <main id="main" class="shell">
+      <section class="hero">
+        <div>
+          <p class="eyebrow">Oracle 23ai Free · CRM + ERP + POS</p>
+          <h2>Operación de datos,<br /><span>de punta a punta.</span></h2>
+        </div>
+        <p class="hero-copy">
+          Ingesta incremental, calidad, dimensiones históricas y hechos reconciliados.
+          Una sola vista para saber si la plataforma está sana.
+        </p>
+      </section>
+
+      <div id="error-banner" class="error-banner" role="alert" hidden></div>
+
+      <section class="kpi-grid" aria-label="Indicadores principales">
+        <article class="kpi kpi-accent">
+          <p>Última corrida</p>
+          <strong id="kpi-last-run">—</strong>
+          <span id="kpi-last-run-sub">Sin información</span>
+        </article>
+        <article class="kpi">
+          <p>Filas en fact</p>
+          <strong id="kpi-facts">—</strong>
+          <span id="kpi-facts-sub">—</span>
+        </article>
+        <article class="kpi">
+          <p>Venta neta 30 días</p>
+          <strong id="kpi-net">—</strong>
+          <span id="kpi-net-sub">ERP + POS legado</span>
+        </article>
+        <article class="kpi">
+          <p>Calidad de datos</p>
+          <strong id="kpi-dq">—</strong>
+          <span id="kpi-dq-sub">—</span>
+        </article>
+        <article class="kpi">
+          <p>Corridas exitosas</p>
+          <strong id="kpi-runs">—</strong>
+          <span id="kpi-runs-sub">—</span>
+        </article>
+      </section>
+
+      <div class="dash-grid">
+        <section class="panel chart-panel">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">Venta neta consolidada</p>
+              <h3>Últimos 30 días</h3>
+            </div>
+            <div class="chart-total">
+              <strong id="chart-total">—</strong>
+              <span id="chart-range">—</span>
+            </div>
+          </div>
+          <div class="legend" aria-hidden="true">
+            <span><i class="swatch swatch-erp"></i>ERP</span>
+            <span><i class="swatch swatch-pos"></i>POS legado</span>
+          </div>
+          <figure class="chart-figure">
+            <figcaption class="sr-only">Venta neta diaria separada por sistema de origen.</figcaption>
+            <svg id="sales-chart" class="chart" role="img" aria-label="Venta neta diaria por sistema de origen"></svg>
+          </figure>
+          <p id="chart-empty" class="empty" hidden>Sin hechos cargados en el período.</p>
+        </section>
+
+        <section class="panel dq-panel" aria-labelledby="dq-title">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">Data quality</p>
+              <h3 id="dq-title">Hallazgos</h3>
+            </div>
+            <span id="dq-run-label" class="run-label">—</span>
+          </div>
+          <div id="dq-summary" class="dq-summary"></div>
+          <div id="dq-list" class="dq-list"></div>
+          <p id="dq-empty" class="empty" hidden>Sin reglas evaluadas para esta corrida.</p>
+        </section>
+      </div>
+
+      <section class="panel runs-panel" aria-labelledby="runs-title">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">Auditoría</p>
+            <h3 id="runs-title">Corridas del pipeline</h3>
+          </div>
+          <span id="runs-count" class="run-label">—</span>
+        </div>
+        <div class="table-scroll">
+          <table class="runs-table">
+            <caption class="sr-only">Historial de ejecuciones del pipeline NEXUS.</caption>
+            <thead>
+              <tr>
+                <th scope="col">Corrida</th>
+                <th scope="col">Modo</th>
+                <th scope="col">Estado</th>
+                <th scope="col">Inicio</th>
+                <th scope="col">Duración</th>
+                <th scope="col" class="num">Filas</th>
+                <th scope="col"><span class="sr-only">Acciones</span></th>
+              </tr>
+            </thead>
+            <tbody id="runs-body">
+              <tr>
+                <td colspan="7" class="empty">Cargando corridas…</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel steps-panel" aria-labelledby="steps-title">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">Trazabilidad</p>
+            <h3 id="steps-title">Detalle de la corrida</h3>
+          </div>
+          <span id="steps-run-label" class="run-label">—</span>
+        </div>
+        <div id="steps-summary" class="steps-summary"></div>
+        <ol id="steps-timeline" class="timeline"></ol>
+        <p id="steps-empty" class="empty">Selecciona una corrida para ver sus pasos.</p>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>NEXUS · pipeline real sobre Oracle Database 23ai Free</span>
+      <span>Datos sintéticos · uso demostrativo</span>
+    </footer>
+  </body>
+</html>

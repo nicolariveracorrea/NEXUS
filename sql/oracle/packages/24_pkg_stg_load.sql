@@ -1,0 +1,160 @@
+-- ===========================================================================
+-- NEXUS_STG.PKG_STG_LOAD - external table -> staging table loads.
+-- Definer rights: the package owner reads the landing directory, applies
+-- type conversion and stamps the batch run id. Called by NEXUS_ETL.
+-- ===========================================================================
+SET DEFINE OFF
+WHENEVER SQLERROR EXIT SQL.SQLCODE
+
+CREATE OR REPLACE PACKAGE NEXUS_STG.PKG_STG_LOAD AS
+  FUNCTION LOAD_CUSTOMER(p_run_id IN NUMBER) RETURN NUMBER;
+  FUNCTION LOAD_PRODUCT(p_run_id IN NUMBER) RETURN NUMBER;
+  FUNCTION LOAD_STORE(p_run_id IN NUMBER) RETURN NUMBER;
+  FUNCTION LOAD_ORDER(p_run_id IN NUMBER) RETURN NUMBER;
+  FUNCTION LOAD_ORDER_LINE(p_run_id IN NUMBER) RETURN NUMBER;
+  FUNCTION LOAD_POS(p_run_id IN NUMBER, p_source_file IN VARCHAR2) RETURN NUMBER;
+END PKG_STG_LOAD;
+/
+
+CREATE OR REPLACE PACKAGE BODY NEXUS_STG.PKG_STG_LOAD AS
+
+  FUNCTION LOAD_CUSTOMER(p_run_id IN NUMBER) RETURN NUMBER IS
+    v_rows NUMBER;
+  BEGIN
+    INSERT INTO NEXUS_STG.S_CUSTOMER
+      (BATCH_RUN_ID, CUSTOMER_ID, DOC_TYPE, DOC_NUMBER, FIRST_NAME, LAST_NAME,
+       EMAIL, PHONE, CITY, REGION, SEGMENT, SRC_CREATED_AT, SRC_UPDATED_AT)
+    SELECT p_run_id,
+           TO_NUMBER(e.CUSTOMER_ID),
+           e.DOC_TYPE,
+           e.DOC_NUMBER,
+           e.FIRST_NAME,
+           e.LAST_NAME,
+           e.EMAIL,
+           e.PHONE,
+           e.CITY,
+           e.REGION,
+           e.SEGMENT,
+           TO_TIMESTAMP(e.SRC_CREATED_AT, 'YYYY-MM-DD HH24:MI:SS'),
+           TO_TIMESTAMP(e.SRC_UPDATED_AT, 'YYYY-MM-DD HH24:MI:SS')
+      FROM NEXUS_STG.EXT_CUSTOMER e;
+    v_rows := SQL%ROWCOUNT;
+    COMMIT;
+    RETURN v_rows;
+  END LOAD_CUSTOMER;
+
+  FUNCTION LOAD_PRODUCT(p_run_id IN NUMBER) RETURN NUMBER IS
+    v_rows NUMBER;
+  BEGIN
+    INSERT INTO NEXUS_STG.S_PRODUCT
+      (BATCH_RUN_ID, PRODUCT_ID, SKU, PRODUCT_NAME, CATEGORY, BRAND,
+       UNIT_PRICE, UNIT_COST, IS_ACTIVE, SRC_CREATED_AT, SRC_UPDATED_AT)
+    SELECT p_run_id,
+           TO_NUMBER(e.PRODUCT_ID),
+           e.SKU,
+           e.PRODUCT_NAME,
+           e.CATEGORY,
+           e.BRAND,
+           TO_NUMBER(e.UNIT_PRICE),
+           TO_NUMBER(e.UNIT_COST),
+           UPPER(TRIM(e.IS_ACTIVE)),
+           TO_TIMESTAMP(e.SRC_CREATED_AT, 'YYYY-MM-DD HH24:MI:SS'),
+           TO_TIMESTAMP(e.SRC_UPDATED_AT, 'YYYY-MM-DD HH24:MI:SS')
+      FROM NEXUS_STG.EXT_PRODUCT e;
+    v_rows := SQL%ROWCOUNT;
+    COMMIT;
+    RETURN v_rows;
+  END LOAD_PRODUCT;
+
+  FUNCTION LOAD_STORE(p_run_id IN NUMBER) RETURN NUMBER IS
+    v_rows NUMBER;
+  BEGIN
+    INSERT INTO NEXUS_STG.S_STORE
+      (BATCH_RUN_ID, STORE_ID, STORE_CODE, STORE_NAME, CITY, REGION, CHANNEL,
+       SRC_CREATED_AT, SRC_UPDATED_AT)
+    SELECT p_run_id,
+           TO_NUMBER(e.STORE_ID),
+           e.STORE_CODE,
+           e.STORE_NAME,
+           e.CITY,
+           e.REGION,
+           e.CHANNEL,
+           TO_TIMESTAMP(e.SRC_CREATED_AT, 'YYYY-MM-DD HH24:MI:SS'),
+           TO_TIMESTAMP(e.SRC_UPDATED_AT, 'YYYY-MM-DD HH24:MI:SS')
+      FROM NEXUS_STG.EXT_STORE e;
+    v_rows := SQL%ROWCOUNT;
+    COMMIT;
+    RETURN v_rows;
+  END LOAD_STORE;
+
+  FUNCTION LOAD_ORDER(p_run_id IN NUMBER) RETURN NUMBER IS
+    v_rows NUMBER;
+  BEGIN
+    INSERT INTO NEXUS_STG.S_ORDER
+      (BATCH_RUN_ID, ORDER_ID, CUSTOMER_ID, STORE_CODE, ORDER_TS, STATUS,
+       CURRENCY, GROSS_AMOUNT, DISCOUNT_AMOUNT, NET_AMOUNT,
+       SRC_CREATED_AT, SRC_UPDATED_AT)
+    SELECT p_run_id,
+           TO_NUMBER(e.ORDER_ID),
+           TO_NUMBER(e.CUSTOMER_ID),
+           e.STORE_CODE,
+           TO_TIMESTAMP(e.ORDER_TS, 'YYYY-MM-DD HH24:MI:SS'),
+           e.STATUS,
+           e.CURRENCY,
+           TO_NUMBER(e.GROSS_AMOUNT),
+           TO_NUMBER(e.DISCOUNT_AMOUNT),
+           TO_NUMBER(e.NET_AMOUNT),
+           TO_TIMESTAMP(e.SRC_CREATED_AT, 'YYYY-MM-DD HH24:MI:SS'),
+           TO_TIMESTAMP(e.SRC_UPDATED_AT, 'YYYY-MM-DD HH24:MI:SS')
+      FROM NEXUS_STG.EXT_ORDER e;
+    v_rows := SQL%ROWCOUNT;
+    COMMIT;
+    RETURN v_rows;
+  END LOAD_ORDER;
+
+  FUNCTION LOAD_ORDER_LINE(p_run_id IN NUMBER) RETURN NUMBER IS
+    v_rows NUMBER;
+  BEGIN
+    INSERT INTO NEXUS_STG.S_ORDER_LINE
+      (BATCH_RUN_ID, ORDER_LINE_ID, ORDER_ID, PRODUCT_ID, QUANTITY,
+       UNIT_PRICE, DISCOUNT_AMOUNT, LINE_NET, SRC_UPDATED_AT)
+    SELECT p_run_id,
+           TO_NUMBER(e.ORDER_LINE_ID),
+           TO_NUMBER(e.ORDER_ID),
+           TO_NUMBER(e.PRODUCT_ID),
+           TO_NUMBER(e.QUANTITY),
+           TO_NUMBER(e.UNIT_PRICE),
+           TO_NUMBER(e.DISCOUNT_AMOUNT),
+           TO_NUMBER(e.LINE_NET),
+           TO_TIMESTAMP(e.SRC_UPDATED_AT, 'YYYY-MM-DD HH24:MI:SS')
+      FROM NEXUS_STG.EXT_ORDER_LINE e;
+    v_rows := SQL%ROWCOUNT;
+    COMMIT;
+    RETURN v_rows;
+  END LOAD_ORDER_LINE;
+
+  FUNCTION LOAD_POS(p_run_id IN NUMBER, p_source_file IN VARCHAR2) RETURN NUMBER IS
+    v_rows NUMBER;
+  BEGIN
+    INSERT INTO NEXUS_STG.S_POS_SALES
+      (BATCH_RUN_ID, SALE_DATE, STORE_CODE, SKU, QUANTITY, GROSS_AMOUNT,
+       DISCOUNT_AMOUNT, NET_AMOUNT, CURRENCY, TXN_COUNT, SOURCE_FILE)
+    SELECT p_run_id,
+           TO_DATE(e.SALE_DATE, 'YYYY-MM-DD'),
+           e.STORE_CODE,
+           e.SKU,
+           TO_NUMBER(e.QUANTITY),
+           TO_NUMBER(e.GROSS_AMOUNT),
+           TO_NUMBER(e.DISCOUNT_AMOUNT),
+           TO_NUMBER(e.NET_AMOUNT),
+           e.CURRENCY,
+           TO_NUMBER(e.TXN_COUNT),
+           p_source_file
+      FROM NEXUS_STG.EXT_POS_SALES e;
+    v_rows := SQL%ROWCOUNT;
+    COMMIT;
+    RETURN v_rows;
+  END LOAD_POS;
+
+END PKG_STG_LOAD;
+/

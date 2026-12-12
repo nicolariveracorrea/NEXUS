@@ -1,0 +1,27 @@
+# Local environment (never commit credentials)
+.env
+
+# Runtime artifacts
+build/
+logs/
+data/landing/*
+!data/landing/.gitkeep
+data/archive/
+data/.rendered/
+data/.pipeline.lock
+
+# Node
+node_modules/
+npm-debug.log*
+
+# Python
+__pycache__/
+*.pyc
+
+# Editors / OS
+.idea/
+.vscode/
+.DS_Store
+
+# SQL*Loader output copied back from the container
+data/sqlldr-logs/
